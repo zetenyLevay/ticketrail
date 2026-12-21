@@ -28,9 +28,51 @@ enum class Status{
     @SerialName("in_progress") IN_PROGRESS,
     @SerialName("blocked") BLOCKED,
     @SerialName("done") DONE,
-    @SerialName("dropped") DROPPED,
+    @SerialName("dropped") DROPPED;
 
+    companion object{
+        fun statusFromCheckbox(char: Char, queue: String?): Status?{
+            return when (char){
+                ' ' if queue == null -> INBOX
+                ' ' -> READY
+                '/' -> IN_PROGRESS
+                'x', 'X' -> DONE
+                'b' -> BLOCKED
+                '-' -> DROPPED
+                else -> null
+            }
+        }
 
+        // null when the word is missing or unknown, so the caller can report unknown_status
+        // the enum names lowercased are exactly the spec's status words (spec 2.1)
+        fun fromWord(rawStatus: String?): Status? = entries.firstOrNull { it.name.lowercase() == rawStatus }
+
+        // unknown status is indexed as ready, and a ready note with no queue is inbox (spec 2.1, 4.2)
+        fun statusFromNotes(rawStatus: String?, queue: String?): Status {
+            val status = fromWord(rawStatus) ?: READY
+            return if (status == READY && queue == null) INBOX else status
+        }
+    }
+}
+
+enum class Priority(val value: Int, val defaultEmoji: String?, val extraEmoji: String? = null) {
+    HIGHEST(1, "⏫", "🔺"),
+    HIGH(2, "🔼"),
+    MEDIUM(3, null),
+    LOW(4, "🔽", "⏬");
+
+    companion object {
+        val DEFAULT = MEDIUM
+
+        // null when n is outside 1..4, so the caller can report bad_priority
+        fun fromNumber(n: Int): Priority? = entries.firstOrNull { it.value == n }
+
+        // accepts the written and the read-only emoji, ignoring variation selectors (spec 3.1)
+        fun fromEmoji(emoji: String): Priority? {
+            val stripped = emoji.replace("️", "")
+            return entries.firstOrNull { stripped == it.defaultEmoji || stripped == it.extraEmoji }
+        }
+    }
 }
 
 @Serializable
