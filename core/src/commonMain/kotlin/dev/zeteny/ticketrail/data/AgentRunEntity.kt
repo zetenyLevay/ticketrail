@@ -11,8 +11,7 @@ enum class AgentRunStatus {
     SUCCEEDED,
     FAILED,
 }
-
-// placeholder until the agents service exists (phase 3), widen it with a migration then
+// placeholder
 @Entity(tableName = "agent_runs")
 data class AgentRunEntity(
     @ColumnInfo(name = "id") @PrimaryKey(autoGenerate = true) val id: Long = 0,
