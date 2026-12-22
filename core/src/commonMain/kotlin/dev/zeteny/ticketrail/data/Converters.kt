@@ -4,6 +4,7 @@ import androidx.room3.ColumnTypeConverter
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlin.time.Instant
 
 class Converters {
     @ColumnTypeConverter
@@ -12,11 +13,12 @@ class Converters {
     @ColumnTypeConverter
     fun toLocalDate(value: String?): LocalDate? = value?.let(LocalDate::parse)
 
+    // epoch milliseconds, so instants sort and compare correctly in SQL
     @ColumnTypeConverter
-    fun fromStringList(value: List<String>): String = Json.encodeToString(value)
+    fun fromInstant(value: Instant?): Long? = value?.toEpochMilliseconds()
 
     @ColumnTypeConverter
-    fun toStringList(value: String): List<String> = Json.decodeFromString(value)
+    fun toInstant(value: Long?): Instant? = value?.let(Instant::fromEpochMilliseconds)
 
     @ColumnTypeConverter
     fun fromStringMap(value: Map<String, String>): String = Json.encodeToString(value)
